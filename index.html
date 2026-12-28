@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en" class="booting">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#140b33" />
+    <meta name="description" content="Star Jar: drop planets and stars into a jar, merge matching ones and grow stardust all the way into a Black Hole." />
+    <title>Star Jar: Merge the Cosmos</title>
+    <link rel="icon" href="./icon.svg" />
+    <script type="module" crossorigin src="./assets/index-DGHXztg2.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BlNPNbqi.css">
+  </head>
+  <body>
+    <canvas id="game" aria-label="Star Jar play field"></canvas>
+    <header id="hud" class="hidden">
+      <div class="score-box">
+        <span class="label">SCORE</span>
+        <span id="score" class="score">0</span>
+        <span class="best-line"><span>BEST</span> <b id="best">0</b></span>
+        <span id="star-line" class="star-line"></span>
+      </div>
+      <div class="hud-right">
+        <div class="next-box">
+          <span class="label">NEXT</span>
+          <canvas id="next" width="64" height="64" aria-label="Next body"></canvas>
+        </div>
+        <button id="pause" class="icon-btn" type="button" aria-label="Pause"></button>
+      </div>
+    </header>
+    <div id="combo" class="combo" aria-live="polite"></div>
+    <footer id="dock" class="hidden">
+      <ol id="evo" class="evo" aria-label="Evolution chain"></ol>
+      <div id="gear" class="gear"></div>
+      <button id="nova" class="nova" type="button" aria-label="Nova: tap a body to blast it">
+        <span id="nova-icon"></span>
+        <b id="nova-count">1</b>
+        <i id="nova-meter"></i>
+      </button>
+    </footer>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="nova-hint" class="nova-hint">Tap a body to blast it</div>
+    <div id="hint" class="nova-hint hint">Drag to aim, release to drop</div>
+    <section id="menu" class="overlay">
+      <button id="settings" class="icon-btn corner-btn" type="button" aria-label="Settings"></button>
+      <button id="spin-btn" class="icon-btn corner-btn spin-corner" type="button" aria-label="Daily spin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg><i class="spin-dot"></i></button>
+      <div class="panel menu-panel">
+        <div class="menu-hero">
+        <canvas id="logo-art" width="320" height="140" aria-hidden="true"></canvas>
+        <h1 class="logo">STAR<span>JAR</span></h1>
+        <p id="tagline" class="tagline">Merge stardust into a Black Hole</p>
+        <div id="maps" class="maps" role="radiogroup" aria-label="Stage"></div>
+        <button id="play" class="big-btn" type="button">PLAY</button>
+        <div class="menu-row">
+          <button id="codex-btn" class="ghost-btn" type="button">COLLECTION</button>
+          <button id="shop-btn" class="ghost-btn" type="button">SHOP</button>
+          <button id="trophies-btn" class="ghost-btn" type="button">TROPHIES</button>
+          <button id="side-btn" class="ghost-btn side-btn" type="button">MISSIONS <b id="side-badge" class="side-badge"></b></button>
+        </div>
+        <p id="daily-bonus" class="daily-bonus">★ First run today earns 2× stardust</p>
+        <p class="menu-best"><span>BEST</span> <b id="menu-best">0</b> <span>STARDUST</span> <b id="menu-wallet">0</b></p>
+        </div>
+        <div class="menu-side">
+        <div id="menu-rank" class="rank"><span class="rank-name"><span class="label"><span>RANK</span> <b class="rank-num">1</b></span> <b class="rank-title">Stargazer</b></span><span class="bar"><i class="rank-fill"></i></span><span class="rank-next label"></span></div>
+        <div id="skins" class="skins" role="radiogroup" aria-label="Jar style"></div>
+        <p class="label missions-title"><span>DAILY MISSIONS</span> <small>+1 power &amp; 1,500 stardust each</small></p>
+        <ul id="menu-missions" class="missions"></ul>
+        <button id="side-close" class="big-btn side-close" type="button">DONE</button>
+        </div>
+      </div>
+    </section>
+    <section id="over" class="overlay hidden">
+      <div class="panel over-panel over-split">
+        <div class="over-main">
+          <h2 class="over-title">JAR OVERFLOW!</h2>
+          <p class="label">SCORE</p>
+          <p id="final" class="final">0</p>
+          <p id="new-best" class="new-best hidden">NEW BEST!</p>
+          <p id="near" class="near hidden"></p>
+          <p id="earned" class="earned"></p>
+          <p id="gift" class="gift hidden"></p>
+          <p id="goal-line" class="goal-line hidden"></p>
+          <div class="stats">
+            <div><span class="label">BIGGEST</span><canvas id="top-art" width="72" height="72" aria-hidden="true"></canvas><b id="top-name">Moon</b></div>
+            <div><span class="label">BEST COMBO</span><b id="stat-combo" class="stat-num">x1</b></div>
+            <div><span class="label">MERGES</span><b id="stat-merges" class="stat-num">0</b></div>
+          </div>
+          <button id="revive" class="ad-btn hidden" type="button">▶ Watch ad: clear the top &amp; continue</button>
+          <button id="double" class="ad-btn hidden" type="button">▶ Watch ad: double your stardust</button>
+          <button id="again" class="big-btn" type="button">PLAY AGAIN</button>
+          <button id="to-menu" class="ghost-btn" type="button">Home</button>
+        </div>
+        <div class="over-side">
+          <p class="label missions-title"><span>DAILY MISSIONS</span> <small>+1 power &amp; 1,500 stardust each</small></p>
+          <ul id="over-missions" class="missions"></ul>
+          <div id="over-rank" class="rank"><span class="rank-name"><span class="label"><span>RANK</span> <b class="rank-num">1</b></span> <b class="rank-title">Stargazer</b></span><span class="bar"><i class="rank-fill"></i></span><span class="rank-next label"></span></div>
+        </div>
+      </div>
+    </section>
+    <section id="streak" class="overlay hidden">
+      <div class="panel over-panel">
+        <h2 id="streak-title" class="over-title streak-title">DAY 1 STREAK!</h2>
+        <p class="label">Come back every day for bigger gifts</p>
+        <ol id="streak-days" class="streak-days"></ol>
+        <button id="claim" class="big-btn" type="button">CLAIM</button>
+      </div>
+    </section>
+    <section id="codex" class="overlay hidden">
+      <div class="panel over-panel codex-panel">
+        <h2 class="over-title">COLLECTION</h2>
+        <p id="codex-count" class="label">0 / 12 FOUND</p>
+        <ul id="codex-list" class="codex-list"></ul>
+        <button id="codex-close" class="big-btn" type="button">DONE</button>
+      </div>
+    </section>
+    <section id="howto" class="overlay hidden">
+      <div class="panel over-panel howto-panel">
+        <h2 class="over-title">HOW TO PLAY</h2>
+        <ol class="howto-steps">
+          <li><span class="howto-art"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M14 14h36" stroke-dasharray="4 5"/><circle cx="32" cy="14" r="6" fill="currentColor"/><path d="M32 24v22m-7-7 7 7 7-7"/><path d="M10 56h44"/></svg></span><div><b>Aim &amp; drop</b><small>Drag left or right, let go to drop.</small></div></li>
+          <li><span class="howto-art howto-merge"><canvas id="howto-a" width="64" height="64"></canvas><i>+</i><canvas id="howto-b" width="64" height="64"></canvas><i>=</i><canvas id="howto-c" width="64" height="64"></canvas></span><div><b>Match to merge</b><small>Two of the same become one bigger body.</small></div></li>
+          <li><span class="howto-art howto-warn"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 22h52" stroke-dasharray="5 5"/><circle cx="24" cy="38" r="9"/><circle cx="42" cy="40" r="7"/><circle cx="33" cy="20" r="6" fill="currentColor"/></svg></span><div><b>Don't overflow</b><small>Bodies resting above the dashed line end the run.</small></div></li>
+          <li><span class="howto-art howto-goal"><canvas id="howto-d" width="64" height="64"></canvas></span><div><b>Reach the goal</b><small>Make the final body to unlock the next stage.</small></div></li>
+        </ol>
+        <button id="howto-go" class="big-btn" type="button">GOT IT!</button>
+      </div>
+    </section>
+    <section id="spin" class="overlay hidden">
+      <div class="panel over-panel spin-panel">
+        <h2 class="over-title">DAILY SPIN</h2>
+        <p class="label">ONE FREE SPIN EVERY DAY</p>
+        <div class="wheel-wrap">
+          <div id="wheel" class="wheel"></div>
+          <i class="wheel-pin"></i>
+        </div>
+        <p id="spin-result" class="spin-result"></p>
+        <button id="spin-go" class="big-btn" type="button">SPIN</button>
+        <button id="spin-ad" class="ad-btn hidden" type="button">▶ Watch ad: spin again</button>
+        <button id="spin-close" class="ghost-btn" type="button">Close</button>
+      </div>
+    </section>
+    <section id="trophies" class="overlay hidden">
+      <div class="panel over-panel trophies-panel">
+        <h2 class="over-title">TROPHIES</h2>
+        <p id="trophies-count" class="label">0 / 16</p>
+        <ul id="trophy-list" class="trophy-list"></ul>
+        <button id="trophies-close" class="big-btn" type="button">DONE</button>
+      </div>
+    </section>
+    <section id="shop" class="overlay hidden">
+      <div class="panel over-panel shop-panel">
+        <h2 class="over-title">SHOP</h2>
+        <p class="label shop-meta"><span>STARDUST <b id="shop-wallet" class="wallet">0</b></span> <span>LOADOUT <b id="shop-loadout" class="wallet">0 / 3</b></span></p>
+        <p class="shop-note">Equip up to 3 gadgets to bring into every run.</p>
+        <button id="shop-ad" class="ad-btn hidden" type="button">▶ Watch ad: free random gadget</button>
+        <ul id="shop-list" class="shop-list"></ul>
+        <button id="shop-close" class="big-btn" type="button">DONE</button>
+      </div>
+    </section>
+    <section id="pause-menu" class="overlay hidden">
+      <div class="panel over-panel pause-panel">
+        <h2 id="pause-title" class="over-title">PAUSED</h2>
+        <label class="toggle"><span>Sound effects</span><input id="opt-sfx" type="checkbox" /></label>
+        <label class="toggle"><span>Music</span><input id="opt-music" type="checkbox" /></label>
+        <label class="toggle"><span>Vibration</span><input id="opt-haptics" type="checkbox" /></label>
+        <button id="resume" class="big-btn" type="button">RESUME</button>
+        <button id="home" class="ghost-btn" type="button">End run</button>
+        <button id="howto-btn" class="ghost-btn" type="button">How to play</button>
+        <p class="keys"><kbd>←</kbd><kbd>→</kbd> aim <kbd>Space</kbd> drop <kbd>1</kbd>–<kbd>4</kbd> powers <kbd>P</kbd> pause <kbd>Esc</kbd> back <kbd>R</kbd> replay</p>
+      </div>
+    </section>
+  </body>
+</html>
